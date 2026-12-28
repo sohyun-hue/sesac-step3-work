@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Path
 from pydantic import BaseModel
 
+from app.api.schemas import ErrorResponse
 from app.core.database import get_db
 from app.services import idols as idol_service
 
@@ -32,7 +33,14 @@ def list_idols(db: Db):
     return idol_service.list_idols(db)
 
 
-@router.get("/{idol_number}", response_model=IdolProfile)
+@router.get(
+    "/{idol_number}",
+    response_model=IdolProfile,
+    responses={
+        404: {"model": ErrorResponse, "description": "없는 아이돌"},
+        422: {"model": ErrorResponse, "description": "번호 형식 오류"},
+    },
+)
 def get_idol(idol_number: Annotated[int, Path(gt=0)], db: Db):
     idol = idol_service.get_idol(db, idol_number)
     if idol is None:
