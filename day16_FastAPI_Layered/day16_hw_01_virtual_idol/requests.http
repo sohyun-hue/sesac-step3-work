@@ -4,3 +4,30 @@
 
 ### 3단계 아이돌 목록. 주소는 docs/api-spec.md 에 맞게 고칩니다
 GET {{host}}/idols
+
+### 루온 프로필: 200, image_url은 /profiles/my_idol.png
+GET {{host}}/idols/4
+
+### 프로필 사진: 200 PNG
+GET {{host}}/profiles/my_idol.png
+
+### 없는 아이돌: 404
+GET {{host}}/idols/999
+
+### 잘못된 아이돌 번호: 422
+GET {{host}}/idols/0
+
+### 1번 아이돌의 2027년 1월 일정: 200, 일정 두 개
+GET {{host}}/schedules?idol_number=1&month=2027-01
+
+### 루온의 일정: 200, 일정 두 개
+GET {{host}}/schedules?idol_number=4&month=2027-01
+
+### 없는 아이돌의 일정: 200, 빈 목록
+GET {{host}}/schedules?idol_number=999
+
+### 잘못된 월: 422
+GET {{host}}/schedules?month=1월
+
+### 존재하지 않는 월: 422
+GET {{host}}/schedules?month=2027-13
