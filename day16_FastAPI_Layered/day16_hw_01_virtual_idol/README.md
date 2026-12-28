@@ -85,11 +85,11 @@ day16_hw_01_virtual_idol/
 
 ## 03. 준비
 
-- [ ] VS Code 에서 `내작업/day16_FastAPI_Layered/day16_hw_01_virtual_idol` 폴더 열기
-- [ ] 저장소 맨 위 `.env` 에 `UPSTAGE_API_KEY` 가 있는지 보기
-- [ ] VS Code 확장 **REST Client** 가 설치되어 있는지 보기. `requests.http` 의 요청을 보낼 때 씁니다
-- [ ] 터미널에서 `codex login status` 를 실행해 `Logged in using ChatGPT` 보기. 아니면 `codex login`
-- [ ] 켜 둔 서버를 `Ctrl+C` 로 끄기
+- [V] VS Code 에서 `내작업/day16_FastAPI_Layered/day16_hw_01_virtual_idol` 폴더 열기
+- [V] 저장소 맨 위 `.env` 에 `UPSTAGE_API_KEY` 가 있는지 보기
+- [V] VS Code 확장 **REST Client** 가 설치되어 있는지 보기. `requests.http` 의 요청을 보낼 때 씁니다
+- [V] 터미널에서 `codex login status` 를 실행해 `Logged in using ChatGPT` 보기. 아니면 `codex login`
+- [V] 켜 둔 서버를 `Ctrl+C` 로 끄기
 
 서버는 3단계부터, 화면은 6단계에서 아래 명령으로 켭니다.
 
@@ -436,8 +436,8 @@ uv run streamlit run front/app.py    # 화면. http://localhost:8501
 - 예상과 달랐던 요청과 고친 방법: 앞선 대화가 있을 때 모델이 사진 요청에도 도구를 생략하는 경우를 발견했다. 금지 요청과 모델의 거절은 유지하면서, 안전한 사진 요청에 도구가 빠지면 서버가 사진 도구를 호출하도록 보완하고 격리된 DB에서 다시 확인했다.
 
 ### 계층 구조
-- 팬이 보낸 말이 지나는 계층, 파일, 함수:
-- 계층을 나눠 고치기 쉬워진 곳:
+- 팬이 보낸 말이 지나는 계층, 파일, 함수: `front/fan.py`에서 대화 입력을 받아 `front/api_client.py`로 API에 보낸다. `app/api/chats.py`의 `send_message`가 로그인과 요청을 확인하고 `app/services/chats.py`의 `send_message`에 전달한다. 서비스가 `app/agents/agent.py`의 에이전트와 `app/agents/tools.py`의 일정·기억·사진 도구를 사용하며, 필요한 조회와 저장은 `app/db/`의 함수가 맡는다. 답과 사진 주소는 API를 거쳐 팬 화면에 표시된다.
+- 계층을 나눠 고치기 쉬워진 곳: 말투나 도구 사용 지침은 에이전트 계층에서, 대화 저장과 조회 SQL은 DB 계층에서, 화면 모양은 `front/`에서 각각 바꿀 수 있다. 로그인과 요청 형식은 라우터와 공통 의존성에서 확인하므로 화면을 바꿔도 API의 권한 검사를 유지할 수 있다.
 
 ### 심화에서 한 것
 - 고른 심화:
@@ -448,9 +448,9 @@ uv run streamlit run front/app.py    # 화면. http://localhost:8501
 
 마친 항목은 `[ ]` 안에 알파벳 `v`를 적어 `[v]`로 바꿉니다.
 
-- [ ] 최종 API 명세가 `docs/api-spec.md` 에 있고, `docs/api-spec.html` 과 실제 API 가 이 명세와 같습니다
-- [ ] 1~6단계의 기술적 의사결정과 계층 구조를 내 말로 적었습니다
-- [ ] 엔드포인트 함수에 SQL 과 에이전트 코드가 없고, SQL 은 `app/db/` 에만 있습니다
-- [ ] 401, 403, 404, 409, 422 가 나오는 요청을 직접 보내고 API 테스트 결과에 적었습니다
-- [ ] 내 아이돌의 사진이 `data/profiles/my_idol.png` 에, 팬 페이지와 매니저 페이지 캡처가 `outputs/` 에 있습니다
-- [ ] `.env`, `idol.db`, `photos/` 를 GitHub 저장소에 올리지 않았습니다
+- [v] 최종 API 명세가 `docs/api-spec.md` 에 있고, `docs/api-spec.html` 과 실제 API 가 이 명세와 같습니다
+- [v] 1~6단계의 기술적 의사결정과 계층 구조를 내 말로 적었습니다
+- [v] 엔드포인트 함수에 SQL 과 에이전트 코드가 없고, SQL 은 `app/db/` 에만 있습니다
+- [v] 401, 403, 404, 409, 422 가 나오는 요청을 직접 보내고 API 테스트 결과에 적었습니다
+- [v] 내 아이돌의 사진이 `data/profiles/my_idol.png` 에, 팬 페이지와 매니저 페이지 캡처가 `outputs/` 에 있습니다
+- [v] `.env`, `idol.db`, `photos/` 를 GitHub 저장소에 올리지 않았습니다
