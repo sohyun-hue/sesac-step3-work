@@ -61,6 +61,29 @@ def initialize_db():
                 FOREIGN KEY (idol_number) REFERENCES idols(idol_number)
             )
         """)
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS messages (
+                message_number INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_number INTEGER NOT NULL, idol_number INTEGER NOT NULL,
+                role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
+                content TEXT NOT NULL, photo_url TEXT,
+                FOREIGN KEY (user_number) REFERENCES users(user_number),
+                FOREIGN KEY (idol_number) REFERENCES idols(idol_number)
+            )
+        """)
+        connection.execute("""
+            CREATE INDEX IF NOT EXISTS messages_owner_order
+            ON messages (user_number, idol_number, message_number)
+        """)
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS photo_requests (
+                photo_number INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_number INTEGER NOT NULL, photo_day TEXT NOT NULL,
+                status TEXT NOT NULL CHECK (status IN ('pending', 'completed')),
+                created_at INTEGER NOT NULL, photo_url TEXT,
+                FOREIGN KEY (user_number) REFERENCES users(user_number)
+            )
+        """)
         manager = connection.execute("SELECT role FROM users WHERE username = ?", ("manager",)).fetchone()
         if manager is None:
             connection.execute(

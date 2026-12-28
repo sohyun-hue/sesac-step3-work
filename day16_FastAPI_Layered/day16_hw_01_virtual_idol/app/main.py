@@ -6,8 +6,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api import auth, idols, manager, memories, schedules
-from app.core.database import DATA_DIR
+from app.api import auth, chats, idols, manager, memories, schedules
+from app.core.database import DATA_DIR, PROJECT_DIR
 from app.db.init_db import initialize_db
 
 logging.basicConfig(level=logging.INFO)
@@ -25,7 +25,9 @@ app.include_router(schedules.router)
 app.include_router(auth.router)
 app.include_router(memories.router)
 app.include_router(manager.router)
+app.include_router(chats.router)
 app.mount("/profiles", StaticFiles(directory=DATA_DIR / "profiles"), name="profiles")
+app.mount("/photos", StaticFiles(directory=PROJECT_DIR / "photos", check_dir=False), name="photos")
 
 
 @app.exception_handler(RequestValidationError)
