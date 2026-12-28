@@ -10,7 +10,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 
 from app.agents.context import ChatContext
 from app.agents.photo import PHOTO_DIR
-from app.agents.tools import prepare_photo
+from app.agents.tools import prepare_photo, prepare_schedules
 from app.db import agent_tools, chats, idols
 from app.db.memories import list_memories
 
@@ -41,6 +41,22 @@ def discard_photo(context):
     context.photo_number = None
 
 
+def next_schedule_reply(context, live_only):
+    schedules = context.schedules if context.schedules is not None else prepare_schedules(context)
+    if live_only:
+        schedules = [item for item in schedules if item["kind"] == "라이브 방송"]
+    label = "라이브" if live_only else "일정"
+    style = context.idol["speaking_style"]
+    polite = "존댓말" in style and ("반말" not in style or style.index("존댓말") < style.index("반말"))
+    if not schedules:
+        return f"예정된 {label}이 없습니다." if polite else f"아직 예정된 {label}이 없어."
+    item = schedules[0]
+    starts_at = item["starts_at"].replace("T", " ")
+    if polite:
+        return f"다음 {label}는 ‘{item['title']}’이며, {starts_at} (한국 시각)입니다."
+    return f"다음 {label}는 ‘{item['title']}’야! {starts_at} (한국 시각)에 만나자!"
+
+
 def send_message(connection, user_number, idol_number, message, agent):
     idol = require_idol(connection, idol_number)
     context = ChatContext(
@@ -50,6 +66,7 @@ def send_message(connection, user_number, idol_number, message, agent):
     )
     normalized = unicodedata.normalize("NFKC", message).lower().replace(" ", "")
     photo_requested = any(word in normalized for word in ("사진", "그림", "셀카", "포토", "이미지"))
+    schedule_requested = not photo_requested and any(word in normalized for word in ("라이브", "방송", "일정", "스케줄")) and any(word in normalized for word in ("다음", "언제"))
     if any(term in normalized for term in BLOCKED):
         reply = "그런 부탁은 들어줄 수 없어. 포근하고 즐거운 이야기로 함께하자!"
     elif photo_requested and agent_tools.photo_limit_reached(user_number, context.now[:10]):
@@ -66,6 +83,8 @@ def send_message(connection, user_number, idol_number, message, agent):
             if not isinstance(content, str) or not content.strip():
                 raise ValueError("에이전트 답변이 비어 있습니다")
             reply = content.strip()
+            if schedule_requested:
+                reply = next_schedule_reply(context, live_only=any(word in normalized for word in ("라이브", "방송")))
             if context.photo_error:
                 reply = context.photo_error
             elif photo_requested and context.photo_url is None:

@@ -11,6 +11,7 @@ class ChatContext:
     request: str
     now: str
     memories: list[dict]
+    schedules: list[dict] | None = None
     photo_url: str | None = None
     photo_number: int | None = None
     photo_error: str | None = None

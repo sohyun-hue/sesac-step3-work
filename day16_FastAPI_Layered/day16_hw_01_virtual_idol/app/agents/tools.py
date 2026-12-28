@@ -13,11 +13,16 @@ from app.db import agent_tools
 logger = logging.getLogger(__name__)
 
 
+def prepare_schedules(context: ChatContext) -> list[dict]:
+    logger.info("도구 호출: 일정 찾기")
+    context.schedules = agent_tools.upcoming_schedules(context.idol_number, context.now)
+    return context.schedules
+
+
 @tool
 def find_schedule(runtime: ToolRuntime[ChatContext]) -> str:
     """팬이 일정이나 다음 방송을 물으면 답하기 전에 반드시 호출해 현재 이후 일정을 확인합니다."""
-    logger.info("도구 호출: 일정 찾기")
-    schedules = agent_tools.upcoming_schedules(runtime.context.idol_number, runtime.context.now)
+    schedules = prepare_schedules(runtime.context)
     return json.dumps(schedules, ensure_ascii=False) if schedules else "예정된 일정이 없습니다."
 
 
