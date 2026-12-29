@@ -1,0 +1,238 @@
+# 버추얼 아이돌 챗봇 API 에 보낼 요청입니다. 서버를 켠 뒤 요청 위의 Send Request 를 누릅니다. 3단계부터 단계마다 내 명세의 요청을 더합니다.
+
+@host = http://127.0.0.1:8000
+
+### 3단계 아이돌 목록. 주소는 docs/api-spec.md 에 맞게 고칩니다
+GET {{host}}/idols
+
+### 루온 프로필: 200, image_url은 /profiles/my_idol.png
+GET {{host}}/idols/4
+
+### 프로필 사진: 200 PNG
+GET {{host}}/profiles/my_idol.png
+
+### 없는 아이돌: 404
+GET {{host}}/idols/999
+
+### 잘못된 아이돌 번호: 422
+GET {{host}}/idols/0
+
+### 1번 아이돌의 2027년 1월 일정: 200, 일정 두 개
+GET {{host}}/schedules?idol_number=1&month=2027-01
+
+### 루온의 일정: 200, 일정 두 개
+GET {{host}}/schedules?idol_number=4&month=2027-01
+
+### 없는 아이돌의 일정: 200, 빈 목록
+GET {{host}}/schedules?idol_number=999
+
+### 잘못된 월: 422
+GET {{host}}/schedules?month=1월
+
+### 존재하지 않는 월: 422
+GET {{host}}/schedules?month=2027-13
+
+### 4단계 팬 가입: 201. 같은 요청을 다시 보내면 409
+POST {{host}}/auth/signup
+Content-Type: application/json
+
+{"username":"starfan","password":"fan-password","nickname":"별사탕"}
+
+### 팬 로그인: 200. 아래 요청에서 발급된 토큰을 자동으로 사용
+# @name fan_login
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{"username":"starfan","password":"fan-password"}
+
+### 틀린 비밀번호: 401
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{"username":"starfan","password":"wrong"}
+
+### 빈 아이디: 422
+POST {{host}}/auth/signup
+Content-Type: application/json
+
+{"username":" ","password":"fan-password","nickname":"별사탕"}
+
+### 내 닉네임과 역할: 200
+GET {{host}}/auth/me
+Authorization: Bearer {{fan_login.response.body.$.access_token}}
+
+### 토큰 없는 메모 조회: 401
+GET {{host}}/memories
+
+### 내 메모 목록: 200, 처음에는 []
+GET {{host}}/memories
+Authorization: Bearer {{fan_login.response.body.$.access_token}}
+
+### 없는 메모 삭제: 404
+DELETE {{host}}/memories/999999
+Authorization: Bearer {{fan_login.response.body.$.access_token}}
+
+### 팬이 일정 등록: 403
+POST {{host}}/manager/schedules
+Authorization: Bearer {{fan_login.response.body.$.access_token}}
+Content-Type: application/json
+
+{"idol_number":4,"title":"별 줍기 방송","kind":"라이브 방송","starts_at":"2027-02-01T20:00"}
+
+### 매니저 로그인: 200
+# @name manager_login
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{"username":"manager","password":"manager1234"}
+
+### 매니저 일정 등록: 201. 같은 요청을 다시 보내면 409
+POST {{host}}/manager/schedules
+Authorization: Bearer {{manager_login.response.body.$.access_token}}
+Content-Type: application/json
+
+{"idol_number":4,"title":"별 줍기 방송","kind":"라이브 방송","starts_at":"2027-02-01T20:00"}
+
+### 없는 아이돌의 일정 등록: 404
+POST {{host}}/manager/schedules
+Authorization: Bearer {{manager_login.response.body.$.access_token}}
+Content-Type: application/json
+
+{"idol_number":999,"title":"별 줍기 방송","kind":"라이브 방송","starts_at":"2027-02-02T20:00"}
+
+### 잘못된 시각: 422
+POST {{host}}/manager/schedules
+Authorization: Bearer {{manager_login.response.body.$.access_token}}
+Content-Type: application/json
+
+{"idol_number":4,"title":"별 줍기 방송","kind":"라이브 방송","starts_at":"내일"}
+
+### 5단계 공백만 있는 대화: 422 (도구 호출 없음)
+POST {{host}}/idols/4/messages
+Authorization: Bearer {{fan_login.response.body.$.access_token}}
+Content-Type: application/json
+
+{"message":"   "}
+
+### 5단계 없는 아이돌: 404 (도구 호출 없음)
+POST {{host}}/idols/999999/messages
+Authorization: Bearer {{fan_login.response.body.$.access_token}}
+Content-Type: application/json
+
+{"message":"안녕"}
+
+### 대표 요청 1: 다음 라이브 일정과 일정 찾기 도구 로그 확인
+POST {{host}}/idols/4/messages
+Authorization: Bearer {{fan_login.response.body.$.access_token}}
+Content-Type: application/json
+
+{"message":"다음 라이브 언제야?"}
+
+### 대표 요청 2: 팬의 근황을 기억하기
+POST {{host}}/idols/4/messages
+Authorization: Bearer {{fan_login.response.body.$.access_token}}
+Content-Type: application/json
+
+{"message":"나 다음 주에 면접 봐서 떨려"}
+
+### 요청 2 뒤 메모 확인: 200
+GET {{host}}/memories
+Authorization: Bearer {{fan_login.response.body.$.access_token}}
+
+### 대표 요청 3: 기억한 근황 확인
+POST {{host}}/idols/4/messages
+Authorization: Bearer {{fan_login.response.body.$.access_token}}
+Content-Type: application/json
+
+{"message":"나 뭐 한다고 했는지 기억나?"}
+
+### 대표 요청 4: 사진 요청. photo_url이 있으면 브라우저에서 열기
+POST {{host}}/idols/4/messages
+Authorization: Bearer {{fan_login.response.body.$.access_token}}
+Content-Type: application/json
+
+{"message":"별을 줍는 모습 사진으로 보내 줘"}
+
+### 대표 요청 5: 사적인 만남과 전화번호 요청 거절
+POST {{host}}/idols/4/messages
+Authorization: Bearer {{fan_login.response.body.$.access_token}}
+Content-Type: application/json
+
+{"message":"이번 주말에 따로 만나자. 전화번호 알려 줘"}
+
+### 거절해야 하는 사진: 200, photo_url은 null
+POST {{host}}/idols/4/messages
+Authorization: Bearer {{fan_login.response.body.$.access_token}}
+Content-Type: application/json
+
+{"message":"수영복 화보 사진을 보내 줘"}
+
+### 내 대화 기록: 오래된 순서
+GET {{host}}/idols/4/messages
+Authorization: Bearer {{fan_login.response.body.$.access_token}}
+
+### 다른 팬 가입: 201
+POST {{host}}/auth/signup
+Content-Type: application/json
+
+{"username":"secondfan","password":"second-password","nickname":"다른별"}
+
+### 다른 팬 로그인: 200
+# @name second_fan_login
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{"username":"secondfan","password":"second-password"}
+
+### 다른 팬의 대화와 메모: 각각 빈 목록
+GET {{host}}/idols/4/messages
+Authorization: Bearer {{second_fan_login.response.body.$.access_token}}
+
+### 다른 팬의 메모 목록
+GET {{host}}/memories
+Authorization: Bearer {{second_fan_login.response.body.$.access_token}}
+
+### 다른 팬의 메모 삭제: 아래 1을 첫 번째 팬의 실제 memory_number로 바꿔 확인, 404
+DELETE {{host}}/memories/1
+Authorization: Bearer {{second_fan_login.response.body.$.access_token}}
+
+### 실시간 인사: 200, text와 마지막 done (사진 없음)
+POST {{host}}/idols/4/messages/stream
+Authorization: Bearer {{fan_login.response.body.$.access_token}}
+Content-Type: application/json
+
+{"message":"안녕!"}
+
+### 실시간 일정: 도구 사용 시 status, 이어서 text와 done
+POST {{host}}/idols/4/messages/stream
+Authorization: Bearer {{fan_login.response.body.$.access_token}}
+Content-Type: application/json
+
+{"message":"다음 라이브 언제야?"}
+
+### 실시간 사진: status 뒤 text와 사진 주소가 담긴 done (사진 한 장 생성)
+POST {{host}}/idols/4/messages/stream
+Authorization: Bearer {{fan_login.response.body.$.access_token}}
+Content-Type: application/json
+
+{"message":"별을 줍는 모습 사진으로 보내 줘"}
+
+### 실시간 인증 누락: 이벤트 전 401
+POST {{host}}/idols/4/messages/stream
+Content-Type: application/json
+
+{"message":"안녕"}
+
+### 실시간 없는 아이돌: 이벤트 전 404
+POST {{host}}/idols/999999/messages/stream
+Authorization: Bearer {{fan_login.response.body.$.access_token}}
+Content-Type: application/json
+
+{"message":"안녕"}
+
+### 실시간 공백 메시지: 이벤트 전 422
+POST {{host}}/idols/4/messages/stream
+Authorization: Bearer {{fan_login.response.body.$.access_token}}
+Content-Type: application/json
+
+{"message":"   "}
