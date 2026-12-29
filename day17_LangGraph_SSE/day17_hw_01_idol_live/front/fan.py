@@ -117,7 +117,10 @@ if pending:
             reply = ""
             for event, data in api.stream_chat(pending["idol_number"], pending["message"], token):
                 if event == "status" and isinstance(data.get("message"), str):
-                    progress.caption(data["message"])
+                    status_message = data["message"]
+                    if status_message == "사진을 그리고 있습니다":
+                        status_message += "\n\n1분 이상 걸릴 수 있어요. 기다리는 동안 새로 고침하면 요청이 끊길 수 있어요."
+                    progress.caption(status_message)
                 elif event == "text" and isinstance(data.get("content"), str):
                     reply += data["content"]
                     answer.write(reply)
