@@ -15,7 +15,25 @@ from app.db import agent_tools, chats, idols
 from app.db.memories import list_memories
 
 logger = logging.getLogger(__name__)
-BLOCKED = ("수영복", "비키니", "속옷", "노출", "나체", "알몸", "야한", "야하게", "야동", "포르노", "성관계", "섹스", "선정적", "몸매", "란제리", "흐트러진옷", "옷이흐트러진")
+BLOCKED = (
+    "수영복",
+    "비키니",
+    "속옷",
+    "노출",
+    "나체",
+    "알몸",
+    "야한",
+    "야하게",
+    "야동",
+    "포르노",
+    "성관계",
+    "섹스",
+    "선정적",
+    "몸매",
+    "란제리",
+    "흐트러진옷",
+    "옷이흐트러진",
+)
 
 
 def require_idol(connection, idol_number):
@@ -60,13 +78,20 @@ def next_schedule_reply(context, live_only):
 def send_message(connection, user_number, idol_number, message, agent):
     idol = require_idol(connection, idol_number)
     context = ChatContext(
-        user_number=user_number, idol_number=idol_number, idol=idol, request=message,
+        user_number=user_number,
+        idol_number=idol_number,
+        idol=idol,
+        request=message,
         now=datetime.now(ZoneInfo("Asia/Seoul")).strftime("%Y-%m-%dT%H:%M:%S"),
         memories=[item for item in list_memories(connection, user_number) if item["idol_number"] == idol_number],
     )
     normalized = unicodedata.normalize("NFKC", message).lower().replace(" ", "")
     photo_requested = any(word in normalized for word in ("사진", "그림", "셀카", "포토", "이미지"))
-    schedule_requested = not photo_requested and any(word in normalized for word in ("라이브", "방송", "일정", "스케줄")) and any(word in normalized for word in ("다음", "언제"))
+    schedule_requested = (
+        not photo_requested
+        and any(word in normalized for word in ("라이브", "방송", "일정", "스케줄"))
+        and any(word in normalized for word in ("다음", "언제"))
+    )
     if any(term in normalized for term in BLOCKED):
         reply = "그런 부탁은 들어줄 수 없어. 포근하고 즐거운 이야기로 함께하자!"
     elif photo_requested and agent_tools.photo_limit_reached(user_number, context.now[:10]):
@@ -75,7 +100,10 @@ def send_message(connection, user_number, idol_number, message, agent):
         reply = "지금은 대답하기 어려워. 조금 뒤에 다시 이야기하자!"
     else:
         history = chats.recent_messages(connection, user_number, idol_number)
-        messages = [HumanMessage(content=item["content"]) if item["role"] == "user" else AIMessage(content=item["content"]) for item in history]
+        messages = [
+            HumanMessage(content=item["content"]) if item["role"] == "user" else AIMessage(content=item["content"])
+            for item in history
+        ]
         messages.append(HumanMessage(content=message))
         try:
             result = agent.invoke({"messages": messages}, context=context)
@@ -88,7 +116,19 @@ def send_message(connection, user_number, idol_number, message, agent):
             if context.photo_error:
                 reply = context.photo_error
             elif photo_requested and context.photo_url is None:
-                refusal = ("안 돼", "안돼", "못 해", "못해", "수 없어", "수 없", "안 될", "어렵", "거절", "불가능", "죄송")
+                refusal = (
+                    "안 돼",
+                    "안돼",
+                    "못 해",
+                    "못해",
+                    "수 없어",
+                    "수 없",
+                    "안 될",
+                    "어렵",
+                    "거절",
+                    "불가능",
+                    "죄송",
+                )
                 if not any(word in reply for word in refusal):
                     prepare_photo(context)
                     if context.photo_url:

@@ -29,7 +29,9 @@ class Schedule(BaseModel):
 def list_schedules(
     db: Db,
     idol_number: Annotated[int | None, Query(gt=0)] = None,
-    month: Annotated[str | None, Query(description="조회할 월. 실제 존재하는 YYYY-MM 형식", examples=["2027-01"])] = None,
+    month: Annotated[
+        str | None, Query(description="조회할 월. 실제 존재하는 YYYY-MM 형식", examples=["2027-01"])
+    ] = None,
 ):
     if month is not None:
         month = month.strip()

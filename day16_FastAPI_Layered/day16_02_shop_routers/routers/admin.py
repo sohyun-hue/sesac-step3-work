@@ -14,6 +14,7 @@ router = APIRouter(prefix="/admin", tags=["관리자"], dependencies=[Depends(re
 # PATCH: 데이터의 일부를 고칠 때 쓰는 메서드입니다
 # DELETE: 데이터를 지울 때 쓰는 메서드입니다
 
+
 # ---------- 예시 1: 상품 이름 고치기 ----------
 # 요청 예: PATCH /admin/products/9, 헤더 Authorization: Bearer 관리자로 로그인해 받은 토큰, 본문 {"name": "재택근무 의자, 베이지"}
 @router.patch("/products/{product_number}")

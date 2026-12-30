@@ -19,7 +19,12 @@ with st.form("schedule", clear_on_submit=True):
     day = st.date_input("날짜", date.today())
     clock = st.time_input("시각", time(20, 0))
     if st.form_submit_button("등록", type="primary"):
-        body = {"idol_number": idol_number, "title": title, "kind": kind, "starts_at": datetime.combine(day, clock).isoformat()}
+        body = {
+            "idol_number": idol_number,
+            "title": title,
+            "kind": kind,
+            "starts_at": datetime.combine(day, clock).isoformat(),
+        }
         response = httpx.post(f"{API_URL}/manager/schedules", json=body, headers=headers)
         if response.status_code == 200:
             st.success("등록했습니다.")
@@ -27,4 +32,15 @@ with st.form("schedule", clear_on_submit=True):
             st.error(f"{response.status_code}: {response.json()['detail']}")
 
 schedules = httpx.get(f"{API_URL}/schedules").raise_for_status().json()
-st.dataframe([{"시각": s["starts_at"].replace("T", " "), "아이돌": names[s["idol_number"]], "종류": s["kind"], "제목": s["title"]} for s in schedules], hide_index=True)
+st.dataframe(
+    [
+        {
+            "시각": s["starts_at"].replace("T", " "),
+            "아이돌": names[s["idol_number"]],
+            "종류": s["kind"],
+            "제목": s["title"],
+        }
+        for s in schedules
+    ],
+    hide_index=True,
+)

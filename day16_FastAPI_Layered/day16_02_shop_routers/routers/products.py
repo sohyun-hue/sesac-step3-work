@@ -19,6 +19,7 @@ router = APIRouter(prefix="/products", tags=["상품"])
 # LIMIT 과 OFFSET: SQL 에서 읽을 개수와 앞에서 건너뛸 개수입니다
 # Query(): 쿼리 스트링(주소의 ? 뒤) 값의 범위를 정합니다. 범위를 벗어나면 422 로 답합니다
 
+
 # ---------- 예시 1: 상품 목록 한 쪽 ----------
 # 요청 예: GET /products?page=2&size=8  → 9번부터 16번까지 상품 8개
 @router.get("")

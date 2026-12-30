@@ -22,6 +22,7 @@ app = FastAPI(title="온라인 서점")  # title 은 /docs 화면의 제목입�
 #   DELETE  지우기            예: 후기 지우기
 # 데코레이터: 메서드와 엔드포인트를 바로 아래 함수에 연결하는 표시입니다. @app.get, @app.post 처럼 메서드 이름을 씁니다
 
+
 # ---------- 예시 1: 서점 인사말 ----------
 # 요청 예: GET /  → read_root 를 실행합니다
 # 응답 예: {"message": "온라인 서점 API 입니다"}
@@ -48,6 +49,7 @@ def read_categories():
 # 상태 코드: 결과를 알리는 세 자리 숫자입니다. 200 은 성공, 404 는 찾는 것이 없음입니다
 # HTTPException: 함수를 멈추고, 정한 상태 코드와 안내 문장으로 답합니다
 
+
 # ---------- 예시 3: 번호로 책 한 권 찾기 ----------
 # 요청 예: GET /books/12  → book_number 에 12 가 들어옵니다
 # 응답 예: {"book_number": 12, "title": "쉽게 배우는 AI", "category": "프로그래밍", "price": 24000}
@@ -69,6 +71,7 @@ def read_book(book_number: int):  # FastAPI 가 정수로 바꿔 넣습니다. �
 # ---------- 설명: 쿼리 스트링 ----------
 # 쿼리 스트링: 주소의 ? 뒤에 이름=값 으로 붙이는 값입니다. 여러 개면 & 로 잇습니다
 # 주소의 중괄호에 없는 인자는 쿼리 스트링에서 받습니다
+
 
 # ---------- 예시 4: 제목과 가격으로 책 검색 ----------
 # 요청 예: GET /books?keyword=엑셀&max_price=20000  → keyword 에 엑셀, max_price 에 20000 이 들어옵니다
@@ -103,26 +106,52 @@ def read_reviews(book_number: int, min_rating: int = 1):
 # ---------- 직접 하기 ----------
 # 함수마다 위에 데코레이터를 적고, pass 를 지우고 본문을 채웁니다
 # TODO 1: GET /notices 요청을 받는 데코레이터를 적습니다
+@app.get("/notices")
 def read_notices():
     """공지 목록을 돌려줍니다."""
     # TODO 1: notices 테이블에서 공지를 모두 읽어 돌려줍니다
     # SQL: SELECT title, content FROM notices ORDER BY notice_number
-    pass
+    connection = open_connection()  # DB연결
+
+    notices = connection.execute("SELECT title, content FROM notices ORDER BY notice_number").fetchall()
+
+    connection.close()  # DB연결 닫기
+    return notices
 
 
 # TODO 2: GET /orders/501 처럼 주문 번호가 든 요청을 받는 데코레이터를 적습니다
+@app.get("/orders/{order_number}")
 def read_order(order_number: int):
     """번호로 주문 한 건을 돌려줍니다."""
     # TODO 2: orders 테이블에서 번호가 같은 주문 한 건을 읽어 돌려줍니다
     # SQL: SELECT order_number, customer_number, book_number, status FROM orders WHERE order_number = ?
+
+    connection = open_connection()  # DB연결
+
+    order = connection.execute(
+        "SELECT order_number, customer_number, book_number, status FROM orders WHERE order_number = ?", (order_number,)
+    ).fetchone()
+    connection.close()  # DB연결 닫기
+
     # TODO 3: 없는 번호면 404 와 안내 문장으로 답합니다
-    pass
+    if order is None:
+        raise HTTPException(status_code=404, detail=f"{order_number}번 주문을 찾을 수 없습니다.")
+
+    return order
 
 
-# TODO 4: GET /orders 요청을 받는 데코레이터를 적습니다
-def search_orders():
+@app.get("/orders")
+def search_orders(status: str = "배송 중"):
     """배송 상태가 같은 주문을 돌려줍니다."""
     # TODO 4: 쿼리 스트링으로 받을 인자 status 를 더합니다. 기본값은 "배송 중" 입니다
     # orders 테이블에서 배송 상태가 같은 주문을 모두 읽어 돌려줍니다
     # SQL: SELECT order_number, customer_number, book_number, status FROM orders WHERE status = ? ORDER BY order_number
-    pass
+    connection = open_connection()  # DB연결
+
+    orders = connection.execute(
+        "SELECT order_number, customer_number, book_number, status FROM orders WHERE status = ? ORDER BY order_number",
+        (status,),
+    ).fetchall()
+    connection.close()  # DB연결 닫기
+
+    return orders

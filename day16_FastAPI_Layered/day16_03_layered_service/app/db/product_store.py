@@ -10,7 +10,9 @@ logger = logging.getLogger(__name__)
 # ---------- 예시 1: 상품 수와 상품 하나 ----------
 def count_products(connection: sqlite3.Connection, category: str) -> int:
     """한 분류의 상품 수를 셉니다."""
-    return connection.execute("SELECT COUNT(*) AS total FROM products WHERE category = ?", (category,)).fetchone()["total"]
+    return connection.execute("SELECT COUNT(*) AS total FROM products WHERE category = ?", (category,)).fetchone()[
+        "total"
+    ]
 
 
 def find_product(connection: sqlite3.Connection, product_number: int) -> dict[str, Any] | None:

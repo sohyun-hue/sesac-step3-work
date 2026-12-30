@@ -93,7 +93,9 @@ class StockAdd(BaseModel):
 class ChatRequest(BaseModel):
     """상담 질문을 담은 요청 본문입니다."""
 
-    model_config = ConfigDict(str_strip_whitespace=True)  # 앞뒤 공백을 지운 뒤 검사합니다. 공백만 있는 질문도 빈 질문이 됩니다
+    model_config = ConfigDict(
+        str_strip_whitespace=True
+    )  # 앞뒤 공백을 지운 뒤 검사합니다. 공백만 있는 질문도 빈 질문이 됩니다
     question: str = Field(min_length=1, max_length=200)
 
 

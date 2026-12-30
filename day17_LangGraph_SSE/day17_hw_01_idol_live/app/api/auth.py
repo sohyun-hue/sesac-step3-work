@@ -64,7 +64,12 @@ class CurrentUser(BaseModel):
     role: str
 
 
-@router.post("/signup", status_code=201, response_model=UserCreated, responses={409: {"model": ErrorResponse, "description": "중복 아이디"}, 422: error_422})
+@router.post(
+    "/signup",
+    status_code=201,
+    response_model=UserCreated,
+    responses={409: {"model": ErrorResponse, "description": "중복 아이디"}, 422: error_422},
+)
 def signup(request: SignupRequest, db: Db):
     return auth_service.signup(db, request.username, request.password, request.nickname)
 

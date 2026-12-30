@@ -14,8 +14,11 @@ logger = logging.getLogger(__name__)
 # with connection: 안의 코드가 끝나면 모두 저장(commit)하고, 도중에 오류가 나면 모두 취소(rollback)합니다
 # 묶지 않으면 재고만 줄고 주문은 저장되지 않은 상태가 남을 수 있습니다
 
+
 # ---------- 예시 1: 주문하기 ----------
-def place_order(connection: sqlite3.Connection, user_number: int, product_number: int, quantity: int) -> dict[str, Any] | None:
+def place_order(
+    connection: sqlite3.Connection, user_number: int, product_number: int, quantity: int
+) -> dict[str, Any] | None:
     """재고를 줄이고 주문을 저장한 뒤 주문을 돌려줍니다. 재고가 모자라면 아무것도 저장하지 않고 None 을 돌려줍니다."""
     logger.info("상품 %s번 %s개를 주문합니다", product_number, quantity)
     with connection:

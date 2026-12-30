@@ -45,12 +45,24 @@ class Message(BaseModel):
 
 
 @router.post("/{idol_number}/messages", response_model=ChatResponse, responses=errors)
-def send_message(idol_number: Annotated[int, Path(gt=0)], request: ChatRequest, db: Db, agent: AgentDep, user=Depends(get_current_user)):
+def send_message(
+    idol_number: Annotated[int, Path(gt=0)],
+    request: ChatRequest,
+    db: Db,
+    agent: AgentDep,
+    user=Depends(get_current_user),
+):
     return chat_service.send_message(db, user["user_number"], idol_number, request.message, agent)
 
 
 @router.post("/{idol_number}/messages/stream", responses=errors)
-def stream_message(idol_number: Annotated[int, Path(gt=0)], request: ChatRequest, db: Db, agent: AgentDep, user=Depends(get_current_user)):
+def stream_message(
+    idol_number: Annotated[int, Path(gt=0)],
+    request: ChatRequest,
+    db: Db,
+    agent: AgentDep,
+    user=Depends(get_current_user),
+):
     chat_service.require_idol(db, idol_number)
 
     def events():

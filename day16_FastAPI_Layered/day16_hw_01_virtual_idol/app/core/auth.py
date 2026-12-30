@@ -20,7 +20,9 @@ def get_current_user(
         user = tokens.find_user(connection, token_digest(credentials.credentials), int(time.time()))
         if user is not None:
             return user
-    raise HTTPException(status_code=401, detail="인증 정보가 없거나 유효하지 않습니다", headers={"WWW-Authenticate": "Bearer"})
+    raise HTTPException(
+        status_code=401, detail="인증 정보가 없거나 유효하지 않습니다", headers={"WWW-Authenticate": "Bearer"}
+    )
 
 
 def require_manager(user=Depends(get_current_user)):

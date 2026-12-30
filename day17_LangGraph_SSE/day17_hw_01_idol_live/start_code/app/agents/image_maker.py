@@ -37,14 +37,41 @@ def make_image(prompt: str, save_path: Path, reference: Path | None = None) -> N
     codex = shutil.which("codex")
     if codex is None:
         raise ImageError("codex 명령을 찾지 못했습니다.")
-    with tempfile.TemporaryDirectory() as empty_folder:  # Codex 의 작업 폴더를 빈 폴더로 두어 서비스의 파일과 떼어 놓습니다
-        command = [codex, "exec", "--skip-git-repo-check", "--ignore-user-config", "--disable", "shell_tool", "-m", CODEX_MODEL, "-s", "read-only", "-C", empty_folder, "--json"]
+    with (
+        tempfile.TemporaryDirectory() as empty_folder
+    ):  # Codex 의 작업 폴더를 빈 폴더로 두어 서비스의 파일과 떼어 놓습니다
+        command = [
+            codex,
+            "exec",
+            "--skip-git-repo-check",
+            "--ignore-user-config",
+            "--disable",
+            "shell_tool",
+            "-m",
+            CODEX_MODEL,
+            "-s",
+            "read-only",
+            "-C",
+            empty_folder,
+            "--json",
+        ]
         if reference is not None:
             command += ["--image", str(reference.resolve())]
-        process = subprocess.Popen([*command, "-"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", start_new_session=os.name != "nt")
+        process = subprocess.Popen(
+            [*command, "-"],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            start_new_session=os.name != "nt",
+        )
         logger.info("Codex 로 이미지를 만듭니다: %s", prompt)
         try:
-            stdout, _ = process.communicate("\n".join([RULES, SAME_PERSON if reference else "", f"그림 설명: {prompt}"]), timeout=CODEX_TIMEOUT)
+            stdout, _ = process.communicate(
+                "\n".join([RULES, SAME_PERSON if reference else "", f"그림 설명: {prompt}"]), timeout=CODEX_TIMEOUT
+            )
         except subprocess.TimeoutExpired:
             stop(process)
             raise ImageError(f"{CODEX_TIMEOUT}초 안에 이미지를 만들지 못했습니다.") from None
@@ -52,7 +79,9 @@ def make_image(prompt: str, save_path: Path, reference: Path | None = None) -> N
     thread_id = next((event["thread_id"] for event in events if event.get("type") == "thread.started"), None)
     if process.returncode != 0 or thread_id is None:
         raise ImageError(f"codex exec 가 실패했습니다(종료 코드 {process.returncode}).")
-    codex_home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))  # Codex 는 만든 이미지를 여기 generated_images/스레드 ID/ 에 저장합니다
+    codex_home = Path(
+        os.environ.get("CODEX_HOME", Path.home() / ".codex")
+    )  # Codex 는 만든 이미지를 여기 generated_images/스레드 ID/ 에 저장합니다
     images = sorted((codex_home / "generated_images" / thread_id).glob("*.png"), key=lambda path: path.stat().st_mtime)
     if not images:
         raise ImageError("Codex 가 이미지를 만들지 않았습니다.")

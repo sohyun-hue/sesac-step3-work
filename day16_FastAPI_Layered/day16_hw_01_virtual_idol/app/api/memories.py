@@ -25,7 +25,15 @@ def list_memories(db: Db, user=Depends(get_current_user)):
     return memory_service.list_memories(db, user["user_number"])
 
 
-@router.delete("/{memory_number}", status_code=204, responses={401: error_401, 404: {"model": ErrorResponse, "description": "없거나 다른 팬의 메모"}, 422: {"model": ErrorResponse, "description": "번호 형식 오류"}})
+@router.delete(
+    "/{memory_number}",
+    status_code=204,
+    responses={
+        401: error_401,
+        404: {"model": ErrorResponse, "description": "없거나 다른 팬의 메모"},
+        422: {"model": ErrorResponse, "description": "번호 형식 오류"},
+    },
+)
 def delete_memory(memory_number: Annotated[int, Path(gt=0)], db: Db, user=Depends(get_current_user)):
     memory_service.delete_memory(db, memory_number, user["user_number"])
     return Response(status_code=204)

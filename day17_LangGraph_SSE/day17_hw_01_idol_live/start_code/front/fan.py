@@ -14,15 +14,21 @@ with st.sidebar:
         st.image(API_URL + idol["image_url"])
     st.caption(f"{idol['world']}  \n좋아하는 것: {idol['likes']}")
     st.subheader("일정")
-    for schedule in httpx.get(f"{API_URL}/schedules", params={"idol_number": idol["idol_number"]}).raise_for_status().json():
+    for schedule in (
+        httpx.get(f"{API_URL}/schedules", params={"idol_number": idol["idol_number"]}).raise_for_status().json()
+    ):
         st.write(f"{schedule['starts_at'][5:].replace('T', ' ')} {schedule['title']}")
     memo_box = st.container()
 
 avatar = API_URL + idol["image_url"] if idol["image_url"] else None  # 대화 옆에 보일 프로필 사진
 st.title(idol["name"])
 params = {"idol_number": idol["idol_number"]}
-messages = httpx.get(f"{API_URL}/me/messages", params=params, headers=headers).raise_for_status().json()  # 대화는 API 에만 저장합니다
-for message in messages or [{"role": "assistant", "content": idol["catchphrase"], "image_url": None}]:  # 첫 대화 전에는 입버릇을 보여 줍니다
+messages = (
+    httpx.get(f"{API_URL}/me/messages", params=params, headers=headers).raise_for_status().json()
+)  # 대화는 API 에만 저장합니다
+for message in messages or [
+    {"role": "assistant", "content": idol["catchphrase"], "image_url": None}
+]:  # 첫 대화 전에는 입버릇을 보여 줍니다
     with st.chat_message(message["role"], avatar=avatar if message["role"] == "assistant" else None):
         st.write(message["content"])
         if message["image_url"]:
@@ -37,6 +43,8 @@ if text := st.chat_input(f"{idol['name']}에게 말 걸기"):
 with memo_box:  # 사이드바의 일정 아래에 메모를 그립니다
     st.subheader("나에 대해 기억하는 것")
     for memo in httpx.get(f"{API_URL}/me/memos", headers=headers).raise_for_status().json():
-        if memo["idol_number"] == idol["idol_number"] and st.button(f"🗑️ {memo['content']}", key=f"memo-{memo['memo_number']}"):
+        if memo["idol_number"] == idol["idol_number"] and st.button(
+            f"🗑️ {memo['content']}", key=f"memo-{memo['memo_number']}"
+        ):
             httpx.delete(f"{API_URL}/me/memos/{memo['memo_number']}", headers=headers).raise_for_status()
             st.rerun()

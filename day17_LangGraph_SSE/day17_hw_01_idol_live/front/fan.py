@@ -9,7 +9,10 @@ if not st.session_state.get("token"):
     st.stop()
 token = st.session_state.token
 
-st.markdown('<div class="idol-hero"><div class="eyebrow">YOUR LITTLE GALAXY</div><h1>오늘의 별빛 대화 💌</h1><p>마음에 담아 둔 이야기를 아이돌에게 건네 보세요.</p></div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="idol-hero"><div class="eyebrow">YOUR LITTLE GALAXY</div><h1>오늘의 별빛 대화 💌</h1><p>마음에 담아 둔 이야기를 아이돌에게 건네 보세요.</p></div>',
+    unsafe_allow_html=True,
+)
 
 try:
     idols = api.request("GET", "/idols")
@@ -22,7 +25,13 @@ if not idols:
 
 by_number = {idol["idol_number"]: idol for idol in idols}
 pending = st.session_state.get("pending_chat")
-selected = st.selectbox("함께 이야기할 아이돌", list(by_number), format_func=lambda number: by_number[number]["name"], key="selected_idol", disabled=bool(pending))
+selected = st.selectbox(
+    "함께 이야기할 아이돌",
+    list(by_number),
+    format_func=lambda number: by_number[number]["name"],
+    key="selected_idol",
+    disabled=bool(pending),
+)
 try:
     profile = api.request("GET", f"/idols/{selected}")
     history = api.request("GET", f"/idols/{selected}/messages", token=token)
@@ -119,7 +128,9 @@ if pending:
                 if event == "status" and isinstance(data.get("message"), str):
                     status_message = data["message"]
                     if status_message == "사진을 그리고 있습니다":
-                        status_message += "\n\n1분 이상 걸릴 수 있어요. 기다리는 동안 새로 고침하면 요청이 끊길 수 있어요."
+                        status_message += (
+                            "\n\n1분 이상 걸릴 수 있어요. 기다리는 동안 새로 고침하면 요청이 끊길 수 있어요."
+                        )
                     progress.caption(status_message)
                 elif event == "text" and isinstance(data.get("content"), str):
                     reply += data["content"]

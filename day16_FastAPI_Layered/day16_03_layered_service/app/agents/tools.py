@@ -31,7 +31,9 @@ def find_category_products(category: str, runtime: ToolRuntime[ShopContext]) -> 
     products = product_store.find_products(runtime.context.connection, category, limit=20, offset=0)
     if not products:
         return f"{category} 분류의 상품이 없습니다. 분류는 의자, 소파, 조명, 화분입니다."
-    return "\n".join(f"{product['product_number']}번 {product['name']}: 재고 {product['stock']}개" for product in products)
+    return "\n".join(
+        f"{product['product_number']}번 {product['name']}: 재고 {product['stock']}개" for product in products
+    )
 
 
 # ---------- 예시 2: 내 주문 찾기 ----------
@@ -42,4 +44,6 @@ def get_my_orders(runtime: ToolRuntime[ShopContext]) -> str:
     orders = order_store.find_orders(runtime.context.connection, runtime.context.user_number)
     if not orders:
         return "주문 내역이 없습니다."
-    return "\n".join(f"{order['created_at']} {order['product_name']} {order['quantity']}개 {order['status']}" for order in orders)
+    return "\n".join(
+        f"{order['created_at']} {order['product_name']} {order['quantity']}개 {order['status']}" for order in orders
+    )

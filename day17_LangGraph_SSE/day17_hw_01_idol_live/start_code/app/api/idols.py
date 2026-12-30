@@ -26,6 +26,8 @@ def read_idol(idol_number: int) -> dict[str, Any]:
 
 
 @router.get("/schedules", response_model=list[Schedule])
-def read_schedules(idol_number: int | None = None, month: Annotated[str | None, Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")] = None) -> list[dict[str, Any]]:
+def read_schedules(
+    idol_number: int | None = None, month: Annotated[str | None, Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")] = None
+) -> list[dict[str, Any]]:
     """아이돌과 달로 일정을 찾습니다."""
     return idol_service.find_schedules(idol_number, month)

@@ -26,7 +26,9 @@ def add_order(connection: sqlite3.Connection, user_number: int, product_number: 
 def find_orders(connection: sqlite3.Connection, user_number: int) -> list[dict[str, Any]]:
     """회원 한 명의 주문을 최근 것부터 읽습니다."""
     logger.info("주문 목록을 읽습니다")
-    return connection.execute(f"{SELECT_ORDER} WHERE user_number = ? ORDER BY order_number DESC", (user_number,)).fetchall()
+    return connection.execute(
+        f"{SELECT_ORDER} WHERE user_number = ? ORDER BY order_number DESC", (user_number,)
+    ).fetchall()
 
 
 # ---------- 직접 하기: 주문 상태를 취소로 바꾸기 ----------

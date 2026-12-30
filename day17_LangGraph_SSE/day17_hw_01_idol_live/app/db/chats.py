@@ -1,15 +1,19 @@
 def list_messages(connection, user_number, idol_number):
-    return [dict(row) for row in connection.execute(
-        """SELECT role, content, photo_url FROM messages
+    return [
+        dict(row)
+        for row in connection.execute(
+            """SELECT role, content, photo_url FROM messages
            WHERE user_number = ? AND idol_number = ? ORDER BY message_number""",
-        (user_number, idol_number),
-    ).fetchall()]
+            (user_number, idol_number),
+        ).fetchall()
+    ]
 
 
 def recent_messages(connection, user_number, idol_number):
     rows = connection.execute(
         """SELECT role, content FROM messages WHERE user_number = ? AND idol_number = ?
-           ORDER BY message_number DESC LIMIT 10""", (user_number, idol_number),
+           ORDER BY message_number DESC LIMIT 10""",
+        (user_number, idol_number),
     ).fetchall()
     return [dict(row) for row in reversed(rows)]
 

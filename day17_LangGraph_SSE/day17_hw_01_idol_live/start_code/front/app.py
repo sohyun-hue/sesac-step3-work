@@ -24,7 +24,9 @@ def login() -> None:
         new_password = st.text_input("새 비밀번호", type="password", max_chars=50)
         nickname = st.text_input("닉네임", max_chars=20)
         if st.form_submit_button("가입하기"):
-            response = httpx.post(f"{API_URL}/signup", json={"login_id": new_id, "password": new_password, "nickname": nickname})
+            response = httpx.post(
+                f"{API_URL}/signup", json={"login_id": new_id, "password": new_password, "nickname": nickname}
+            )
             if response.status_code == 200:
                 st.success("가입했습니다. 로그인 탭에서 로그인합니다.")
             elif response.status_code == 409:

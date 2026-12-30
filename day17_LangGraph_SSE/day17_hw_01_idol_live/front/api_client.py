@@ -20,9 +20,15 @@ def request(method, path, *, token=None, body=None, params=None, chat=False):
     headers = {"Authorization": f"Bearer {token}"} if token else {}
     timeout = httpx.Timeout(600.0 if chat else 10.0, connect=5.0)
     try:
-        response = httpx.request(method, f"{API_URL}{path}", headers=headers, json=body, params=params, timeout=timeout, trust_env=False)
+        response = httpx.request(
+            method, f"{API_URL}{path}", headers=headers, json=body, params=params, timeout=timeout, trust_env=False
+        )
     except httpx.TimeoutException as exc:
-        message = "응답이 늦어지고 있어요. 다시 보내기 전에 대화 기록을 확인해 주세요." if chat else "서버 응답 시간이 초과됐어요. 잠시 뒤 다시 시도해 주세요."
+        message = (
+            "응답이 늦어지고 있어요. 다시 보내기 전에 대화 기록을 확인해 주세요."
+            if chat
+            else "서버 응답 시간이 초과됐어요. 잠시 뒤 다시 시도해 주세요."
+        )
         raise ApiError(message, timed_out=True) from exc
     except httpx.RequestError as exc:
         raise ApiError("API 서버에 연결할 수 없어요. 서버가 켜져 있는지 확인해 주세요.") from exc
@@ -45,15 +51,23 @@ def stream_chat(idol_number, message, token):
     """SSE의 빈 줄을 기준으로 이벤트를 읽습니다."""
     headers = {"Authorization": f"Bearer {token}"}
     try:
-        with httpx.stream("POST", f"{API_URL}/idols/{idol_number}/messages/stream", headers=headers,
-                          json={"message": message}, timeout=httpx.Timeout(600.0, connect=5.0), trust_env=False) as response:
+        with httpx.stream(
+            "POST",
+            f"{API_URL}/idols/{idol_number}/messages/stream",
+            headers=headers,
+            json={"message": message},
+            timeout=httpx.Timeout(600.0, connect=5.0),
+            trust_env=False,
+        ) as response:
             if response.is_error:
                 response.read()
                 try:
                     detail = response.json().get("detail")
                 except (ValueError, AttributeError):
                     detail = None
-                raise ApiError(detail if isinstance(detail, str) else "요청을 처리하지 못했어요.", status=response.status_code)
+                raise ApiError(
+                    detail if isinstance(detail, str) else "요청을 처리하지 못했어요.", status=response.status_code
+                )
             if not response.headers.get("content-type", "").lower().startswith("text/event-stream"):
                 raise ApiError("실시간 응답 형식이 올바르지 않아요.")
             event_name, data_lines = None, []
@@ -94,7 +108,16 @@ def image_url(path):
 
 
 def clear_session():
-    for key in ("token", "user", "selected_idol", "manager_idol", "schedule_filter_date", "pending_chat", "chat_error", "history_boundaries"):
+    for key in (
+        "token",
+        "user",
+        "selected_idol",
+        "manager_idol",
+        "schedule_filter_date",
+        "pending_chat",
+        "chat_error",
+        "history_boundaries",
+    ):
         st.session_state.pop(key, None)
 
 

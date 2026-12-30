@@ -14,7 +14,9 @@ def verify_password(password: str, stored: str) -> bool:
         algorithm, n, r, p, salt, expected = stored.split("$")
         if algorithm != "scrypt" or (n, r, p) != ("16384", "8", "1"):
             return False
-        actual = hashlib.scrypt(password.encode("utf-8"), salt=bytes.fromhex(salt), n=int(n), r=int(r), p=int(p), dklen=32)
+        actual = hashlib.scrypt(
+            password.encode("utf-8"), salt=bytes.fromhex(salt), n=int(n), r=int(r), p=int(p), dklen=32
+        )
         return hmac.compare_digest(actual, bytes.fromhex(expected))
     except (ValueError, TypeError):
         return False

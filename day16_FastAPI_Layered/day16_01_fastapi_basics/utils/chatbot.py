@@ -26,7 +26,9 @@ class BookChatbot:
         print("챗봇을 준비합니다")
         load_dotenv()  # 이 폴더에서 위로 올라가며 .env 를 찾아 읽습니다
         if not os.getenv("UPSTAGE_API_KEY"):
-            raise RuntimeError("UPSTAGE_API_KEY 를 찾지 못했습니다. 저장소 맨 위 .env 에 UPSTAGE_API_KEY=키 한 줄을 적습니다.")
+            raise RuntimeError(
+                "UPSTAGE_API_KEY 를 찾지 못했습니다. 저장소 맨 위 .env 에 UPSTAGE_API_KEY=키 한 줄을 적습니다."
+            )
         self.llm = ChatUpstage(model="solar-mini-4-5", temperature=0)
 
     def answer(self, question: str, books: list[dict[str, Any]]) -> str:

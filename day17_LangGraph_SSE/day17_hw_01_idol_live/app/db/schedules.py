@@ -17,4 +17,10 @@ def create_schedule(connection, idol_number, title, kind, starts_at):
         (idol_number, title, kind, starts_at),
     )
     connection.commit()
-    return {"schedule_number": cursor.lastrowid, "idol_number": idol_number, "title": title, "kind": kind, "starts_at": starts_at}
+    return {
+        "schedule_number": cursor.lastrowid,
+        "idol_number": idol_number,
+        "title": title,
+        "kind": kind,
+        "starts_at": starts_at,
+    }

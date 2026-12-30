@@ -21,7 +21,9 @@ def signup(connection, username, password, nickname):
 def login(connection, username, password):
     user = users.find_by_username(connection, username)
     if user is None or not verify_password(password, user["password_hash"]):
-        raise HTTPException(status_code=401, detail="아이디 또는 비밀번호가 올바르지 않습니다", headers={"WWW-Authenticate": "Bearer"})
+        raise HTTPException(
+            status_code=401, detail="아이디 또는 비밀번호가 올바르지 않습니다", headers={"WWW-Authenticate": "Bearer"}
+        )
     token = create_token()
     tokens.create_token(connection, token_digest(token), user["user_number"], int(time.time()) + 3600)
     return {"access_token": token, "token_type": "bearer"}

@@ -66,7 +66,9 @@ def read_events(stdout):
     return thread_id, last_answer
 
 
-@mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True})  # 파일을 새로 쓰지만 덮어쓰지 않고, 바깥 서비스(Codex)를 씁니다
+@mcp.tool(
+    annotations={"readOnlyHint": False, "destructiveHint": False, "openWorldHint": True}
+)  # 파일을 새로 쓰지만 덮어쓰지 않고, 바깥 서비스(Codex)를 씁니다
 def generate_image(prompt: str, filename: str) -> str:
     """그림 설명(prompt)으로 Codex 가 이미지를 한 장 만들어 outputs 폴더에 PNG 로 저장하고, 저장한 경로를 돌려줍니다. filename 은 확장자 없이 영문, 숫자, -, _ 로 짓습니다. 한 장에 30초에서 몇 분이 걸립니다."""
     # 파일 이름 검사: 쓸 수 없는 이름이면 Codex 를 부르기 전에 안내 문장을 돌려줍니다
@@ -78,22 +80,37 @@ def generate_image(prompt: str, filename: str) -> str:
     if codex is None:
         return "[오류] codex 명령을 찾지 못했습니다. 터미널에서 npm install -g @openai/codex 로 Codex CLI 를 설치하고 터미널을 다시 엽니다."
     # codex exec 명령 만들기: 대화 없이 한 번 실행하고 끝나는 옵션들
-    command = [codex, "exec",
-               "--skip-git-repo-check",  # 실습 폴더가 Git 저장소가 아니어도 실행합니다
-               "--ignore-user-config",  # 내 config.toml(연결한 MCP 서버 등)을 읽지 않습니다. 로그인 정보는 그대로 씁니다
-               "-m", CODEX_MODEL,  # 이미지 생성 도구를 부를 Codex 모델
-               "-s", "read-only",  # Codex 는 파일을 쓰지 않습니다. 이미지 복사는 이 서버가 합니다
-               "-C", str(HERE),  # Codex 의 작업 폴더
-               "--json",  # 진행 이벤트를 한 줄에 하나씩 JSON 으로 출력합니다
-               "-"]  # 요청은 표준 입력으로 보냅니다
+    command = [
+        codex,
+        "exec",
+        "--skip-git-repo-check",  # 실습 폴더가 Git 저장소가 아니어도 실행합니다
+        "--ignore-user-config",  # 내 config.toml(연결한 MCP 서버 등)을 읽지 않습니다. 로그인 정보는 그대로 씁니다
+        "-m",
+        CODEX_MODEL,  # 이미지 생성 도구를 부를 Codex 모델
+        "-s",
+        "read-only",  # Codex 는 파일을 쓰지 않습니다. 이미지 복사는 이 서버가 합니다
+        "-C",
+        str(HERE),  # Codex 의 작업 폴더
+        "--json",  # 진행 이벤트를 한 줄에 하나씩 JSON 으로 출력합니다
+        "-",
+    ]  # 요청은 표준 입력으로 보냅니다
     # codex exec 실행: 요청을 표준 입력으로 보내고, 시간이 넘으면 멈춥니다
     started = time.time()
-    process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                               text=True, encoding="utf-8", errors="replace",
-                               start_new_session=(os.name != "nt"))  # Mac, Linux 에서 시간 초과 때 하위 프로그램까지 함께 끝내려고 새 세션으로 띄웁니다
+    process = subprocess.Popen(
+        command,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        start_new_session=(os.name != "nt"),
+    )  # Mac, Linux 에서 시간 초과 때 하위 프로그램까지 함께 끝내려고 새 세션으로 띄웁니다
     try:
-        stdout, stderr = process.communicate(CODEX_REQUEST.format(prompt=prompt),  # codex 의 표준 입력으로 보낼 요청(그림 설명을 넣은 CODEX_REQUEST)
-                                             timeout=CODEX_TIMEOUT)  # 이 시간(초) 안에 끝나지 않으면 TimeoutExpired 로 멈춥니다
+        stdout, stderr = process.communicate(
+            CODEX_REQUEST.format(prompt=prompt),  # codex 의 표준 입력으로 보낼 요청(그림 설명을 넣은 CODEX_REQUEST)
+            timeout=CODEX_TIMEOUT,
+        )  # 이 시간(초) 안에 끝나지 않으면 TimeoutExpired 로 멈춥니다
     except subprocess.TimeoutExpired:
         stop_codex(process)
         return f"[오류] Codex 가 {CODEX_TIMEOUT}초 안에 이미지를 만들지 못해 멈췄습니다. 잠시 뒤 다시 하거나 그림 설명을 짧게 줄입니다."

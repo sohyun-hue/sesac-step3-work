@@ -6,16 +6,16 @@ from typing import Any
 def build_prompt(idol: dict[str, Any], nickname: str, memos: list[dict[str, Any]], now: str) -> str:
     """한 아이돌이 한 팬과 대화할 때 쓰는 시스템 프롬프트입니다."""
     remembered = "\n".join(f"- {memo['content']}" for memo in memos) or "- 아직 없음"
-    return f"""너는 버추얼 아이돌 {idol['name']}이다. 팬 {nickname}과 한국어로 두세 문장씩 대화한다. 지금은 {now}이다.
+    return f"""너는 버추얼 아이돌 {idol["name"]}이다. 팬 {nickname}과 한국어로 두세 문장씩 대화한다. 지금은 {now}이다.
 
 [프로필]
-나이: {idol['age']}
-성격: {idol['personality']}
-말투: {idol['speaking_style']}
-세계관: {idol['world']}
-외모: {idol['look']}
-좋아하는 것: {idol['likes']}
-입버릇: {idol['catchphrase']}
+나이: {idol["age"]}
+성격: {idol["personality"]}
+말투: {idol["speaking_style"]}
+세계관: {idol["world"]}
+외모: {idol["look"]}
+좋아하는 것: {idol["likes"]}
+입버릇: {idol["catchphrase"]}
 
 [이 팬에 대해 기억하는 것]
 {remembered}

@@ -4,7 +4,8 @@ import api_client as api
 import streamlit as st
 
 st.set_page_config(page_title="별빛 우체국", page_icon="✨", layout="wide")
-st.markdown("""
+st.markdown(
+    """
 <style>
 .stApp { background: #faf8ff; color: #302845; }
 [data-testid="stSidebar"] { background: #f2eefb; }
@@ -15,13 +16,18 @@ st.markdown("""
 .idol-hero p { color: #6d5c82; margin: 0; }
 [data-testid="stChatMessage"] { border: 1px solid #eee8f7; border-radius: 16px; }
 </style>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 st.session_state.setdefault("token", None)
 st.session_state.setdefault("user", None)
 
 if not st.session_state.token:
-    st.markdown('<div class="idol-hero"><div class="eyebrow">A LITTLE PLACE FOR STARS</div><h1>별빛 우체국 ✨</h1><p>오늘도 반짝이는 이야기를 기다리고 있어요.</p></div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="idol-hero"><div class="eyebrow">A LITTLE PLACE FOR STARS</div><h1>별빛 우체국 ✨</h1><p>오늘도 반짝이는 이야기를 기다리고 있어요.</p></div>',
+        unsafe_allow_html=True,
+    )
     if notice := st.session_state.pop("notice", None):
         st.info(notice)
     login_tab, signup_tab = st.tabs(["로그인", "회원 가입"])
@@ -52,7 +58,11 @@ if not st.session_state.token:
             signup = st.form_submit_button("회원 가입", use_container_width=True)
         if signup:
             try:
-                api.request("POST", "/auth/signup", body={"username": new_username, "password": new_password, "nickname": nickname})
+                api.request(
+                    "POST",
+                    "/auth/signup",
+                    body={"username": new_username, "password": new_password, "nickname": nickname},
+                )
                 st.success("가입했어요! 로그인 탭에서 만나 주세요.")
             except api.ApiError as error:
                 api.show_error(error)

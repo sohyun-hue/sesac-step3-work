@@ -9,7 +9,8 @@ def initialize_db():
     try:
         connection.execute("BEGIN IMMEDIATE")
         tables = {
-            row["name"] for row in connection.execute(
+            row["name"]
+            for row in connection.execute(
                 "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('idols', 'schedules')"
             )
         }
@@ -38,7 +39,8 @@ def initialize_db():
                 [{**idol, "likes": json.dumps(idol["likes"], ensure_ascii=False)} for idol in idols],
             )
             connection.executemany(
-                "INSERT INTO schedules VALUES (:schedule_number, :idol_number, :title, :kind, :starts_at)", schedules,
+                "INSERT INTO schedules VALUES (:schedule_number, :idol_number, :title, :kind, :starts_at)",
+                schedules,
             )
         connection.execute("""
             CREATE TABLE IF NOT EXISTS users (

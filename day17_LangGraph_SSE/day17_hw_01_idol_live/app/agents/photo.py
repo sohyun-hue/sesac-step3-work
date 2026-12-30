@@ -84,13 +84,37 @@ def generate_photo(profile_filename, look, request):
     started = time.time()
     with tempfile.TemporaryDirectory(prefix="idol-image-") as workdir:
         command = [
-            executable, "exec", "--ignore-user-config", "--skip-git-repo-check",
-            "--sandbox", "read-only", "--disable", "shell_tool", "--disable", "unified_exec",
-            "--no-subagents", "--web-search", "disabled", "--json", "--cd", workdir,
-            "--image", str(profile), "-",
+            executable,
+            "exec",
+            "--ignore-user-config",
+            "--skip-git-repo-check",
+            "--sandbox",
+            "read-only",
+            "--disable",
+            "shell_tool",
+            "--disable",
+            "unified_exec",
+            "--no-subagents",
+            "--web-search",
+            "disabled",
+            "--json",
+            "--cd",
+            workdir,
+            "--image",
+            str(profile),
+            "-",
         ]
-        process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                   text=True, encoding="utf-8", errors="replace", env=env, start_new_session=True)
+        process = subprocess.Popen(
+            command,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=env,
+            start_new_session=True,
+        )
         try:
             stdout, _ = process.communicate(prompt, timeout=180)
         except subprocess.TimeoutExpired:
@@ -112,7 +136,10 @@ def generate_photo(profile_filename, look, request):
         raise PhotoError("사진 생성 결과를 확인할 수 없습니다")
     codex_home = Path(env.get("CODEX_HOME", str(Path.home() / ".codex")))
     image_dir = codex_home / "generated_images" / thread_id
-    candidates = sorted((p for p in image_dir.glob("*.png") if p.is_file() and p.stat().st_mtime >= started - 2), key=lambda p: p.stat().st_mtime)
+    candidates = sorted(
+        (p for p in image_dir.glob("*.png") if p.is_file() and p.stat().st_mtime >= started - 2),
+        key=lambda p: p.stat().st_mtime,
+    )
     if not candidates:
         raise PhotoError("생성된 사진을 찾을 수 없습니다")
     source = candidates[-1]

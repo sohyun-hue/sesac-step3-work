@@ -41,7 +41,9 @@ class ScheduleRequest(BaseModel):
 
 
 @router.post(
-    "/schedules", status_code=201, response_model=Schedule,
+    "/schedules",
+    status_code=201,
+    response_model=Schedule,
     responses={
         401: {"model": ErrorResponse, "description": "인증 실패"},
         403: {"model": ErrorResponse, "description": "매니저 권한 없음"},

@@ -9,7 +9,10 @@ if not st.session_state.get("token") or (st.session_state.get("user") or {}).get
     st.stop()
 token = st.session_state.token
 
-st.markdown('<div class="idol-hero"><div class="eyebrow">STARLIGHT SCHEDULE</div><h1>매니저 일정 관리 🗓️</h1><p>아이돌의 반짝이는 순간을 팬들에게 알려 주세요.</p></div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="idol-hero"><div class="eyebrow">STARLIGHT SCHEDULE</div><h1>매니저 일정 관리 🗓️</h1><p>아이돌의 반짝이는 순간을 팬들에게 알려 주세요.</p></div>',
+    unsafe_allow_html=True,
+)
 try:
     idols = api.request("GET", "/idols")
 except api.ApiError as error:
@@ -19,7 +22,9 @@ if not idols:
     st.info("등록된 아이돌이 없어요.")
     st.stop()
 by_number = {idol["idol_number"]: idol for idol in idols}
-selected = st.selectbox("아이돌 선택", list(by_number), format_func=lambda number: by_number[number]["name"], key="manager_idol")
+selected = st.selectbox(
+    "아이돌 선택", list(by_number), format_func=lambda number: by_number[number]["name"], key="manager_idol"
+)
 today = datetime.now(ZoneInfo("Asia/Seoul")).date()
 
 st.markdown("### 새 일정 등록")
@@ -34,7 +39,12 @@ with st.form("schedule_form", clear_on_submit=True):
 if submitted:
     starts_at = datetime.combine(date_value, time_value).strftime("%Y-%m-%dT%H:%M")
     try:
-        api.request("POST", "/manager/schedules", token=token, body={"idol_number": selected, "title": title, "kind": kind, "starts_at": starts_at})
+        api.request(
+            "POST",
+            "/manager/schedules",
+            token=token,
+            body={"idol_number": selected, "title": title, "kind": kind, "starts_at": starts_at},
+        )
         st.session_state["schedule_filter_date"] = date_value
         st.success("일정을 등록했어요.")
     except api.ApiError as error:

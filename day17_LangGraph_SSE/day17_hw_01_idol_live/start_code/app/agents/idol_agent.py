@@ -15,4 +15,9 @@ Agent = CompiledStateGraph[Any, Any, Any, Any]
 
 def build_agent(llm: BaseChatModel, run_limit: int) -> Agent:
     """에이전트 하나를 모든 아이돌이 함께 씁니다. 아이돌마다 다른 프롬프트는 요청할 때 넣습니다."""
-    return create_agent(llm, [find_schedules, save_memo, send_photo], context_schema=ChatContext, middleware=[ModelCallLimitMiddleware(run_limit=run_limit)])
+    return create_agent(
+        llm,
+        [find_schedules, save_memo, send_photo],
+        context_schema=ChatContext,
+        middleware=[ModelCallLimitMiddleware(run_limit=run_limit)],
+    )

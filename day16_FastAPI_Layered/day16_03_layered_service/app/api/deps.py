@@ -52,6 +52,7 @@ UserDep = Annotated[dict[str, Any], Depends(get_user)]
 # 401: 누가 보낸 요청인지 확인할 수 없을 때의 상태 코드입니다
 # 403: 누구인지는 확인했지만 그 일을 할 권한이 없을 때의 상태 코드입니다
 
+
 # ---------- 예시 3: 관리자 확인 ----------
 def require_admin(user: UserDep) -> None:
     """회원의 역할이 admin 이 아니면 403 으로 답합니다."""

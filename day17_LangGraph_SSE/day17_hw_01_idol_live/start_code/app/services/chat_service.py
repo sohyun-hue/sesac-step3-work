@@ -19,12 +19,19 @@ def answer(agent: Agent, fan: dict[str, Any], idol_number: int, message: str, ph
         raise ValueError(f"{idol_number}번 아이돌이 없습니다.")
     fan_number, asked_at = fan["user_number"], korea_now()
     prompt = build_prompt(idol, fan["nickname"], idol_store.find_memos(fan_number, idol_number), asked_at)
-    history = [{"role": m["role"], "content": m["content"]} for m in idol_store.find_messages(fan_number, idol_number, HISTORY_LIMIT)]  # 모델에는 말만 보냅니다
+    history = [
+        {"role": m["role"], "content": m["content"]}
+        for m in idol_store.find_messages(fan_number, idol_number, HISTORY_LIMIT)
+    ]  # 모델에는 말만 보냅니다
     messages = [{"role": "system", "content": prompt}, *history, {"role": "user", "content": message}]
-    result = agent.invoke({"messages": messages}, context=ChatContext(fan_number=fan_number, idol=idol, photo_limit=photo_limit))["messages"]
+    result = agent.invoke(
+        {"messages": messages}, context=ChatContext(fan_number=fan_number, idol=idol, photo_limit=photo_limit)
+    )["messages"]
     tool_results = [m for m in result if m.type == "tool"]
     logger.info("에이전트가 부른 도구 순서: %s", " -> ".join(str(m.name) for m in tool_results) or "없음")
-    image_url = next((m.artifact for m in reversed(tool_results) if m.name == "send_photo" and m.artifact), None)  # 도구가 만든 사진의 주소
+    image_url = next(
+        (m.artifact for m in reversed(tool_results) if m.name == "send_photo" and m.artifact), None
+    )  # 도구가 만든 사진의 주소
     reply = str(result[-1].text)
     idol_store.add_messages(fan_number, idol_number, message, asked_at, reply, image_url, korea_now())
     return {"answer": reply, "image_url": image_url}

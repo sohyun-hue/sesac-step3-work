@@ -9,7 +9,9 @@ from app.api.schemas import Product, StockAdd, to_product
 from app.services import product_service
 
 logger = logging.getLogger(__name__)
-router = APIRouter(prefix="/admin", tags=["관리자"], dependencies=[Depends(require_admin)])  # 이 묶음의 모든 주소에서 관리자인지 확인합니다
+router = APIRouter(
+    prefix="/admin", tags=["관리자"], dependencies=[Depends(require_admin)]
+)  # 이 묶음의 모든 주소에서 관리자인지 확인합니다
 
 
 # ---------- 예시: 재고 채우기 ----------

@@ -56,7 +56,10 @@ def reserve_photo(user_number, photo_day):
 def finish_photo(photo_number, photo_url):
     connection = connect_db()
     try:
-        connection.execute("UPDATE photo_requests SET status = 'completed', photo_url = ? WHERE photo_number = ?", (photo_url, photo_number))
+        connection.execute(
+            "UPDATE photo_requests SET status = 'completed', photo_url = ? WHERE photo_number = ?",
+            (photo_url, photo_number),
+        )
         connection.commit()
     finally:
         connection.close()

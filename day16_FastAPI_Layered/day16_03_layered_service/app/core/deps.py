@@ -22,6 +22,7 @@ logger = logging.getLogger(__name__)
 # ---------- 설명: 준비 순서 ----------
 # get_settings(설정) → get_llm(모델) → get_agent(에이전트). 앞의 결과를 뒤의 함수가 인자로 받습니다
 
+
 # ---------- 예시 1: 설정 ----------
 def get_settings() -> Settings:
     """앱이 켜질 때 설정을 한 번 읽습니다."""
@@ -37,7 +38,9 @@ def get_llm(settings: SettingsDep) -> BaseChatModel:
     """앱이 켜질 때 답 모델을 한 번 만들고 앱이 꺼질 때까지 씁니다."""
     logger.info("답 모델 %s 를 만듭니다", settings.answer_model)
     if settings.upstage_api_key is None:
-        raise RuntimeError("UPSTAGE_API_KEY 를 찾지 못했습니다. 저장소 맨 위 .env 에 UPSTAGE_API_KEY=키 한 줄을 적습니다.")
+        raise RuntimeError(
+            "UPSTAGE_API_KEY 를 찾지 못했습니다. 저장소 맨 위 .env 에 UPSTAGE_API_KEY=키 한 줄을 적습니다."
+        )
     return ChatUpstage(
         model=settings.answer_model,
         api_key=settings.upstage_api_key,  # .env 에서 읽은 키

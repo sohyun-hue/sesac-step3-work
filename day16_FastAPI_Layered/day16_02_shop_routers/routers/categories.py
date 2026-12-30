@@ -21,7 +21,9 @@ def read_category_products(
     size: Annotated[int, Query(ge=1, le=40)] = 8,
 ) -> ProductPage:
     """한 분류의 상품을 한 쪽만 돌려줍니다."""
-    total = connection.execute("SELECT COUNT(*) AS total FROM products WHERE category = ?", (category,)).fetchone()["total"]
+    total = connection.execute("SELECT COUNT(*) AS total FROM products WHERE category = ?", (category,)).fetchone()[
+        "total"
+    ]
 
     rows = connection.execute(
         "SELECT * FROM products WHERE category = ? ORDER BY product_number LIMIT ? OFFSET ?",

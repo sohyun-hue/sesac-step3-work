@@ -15,7 +15,10 @@ from app.agents.tools import find_schedule, remember_fan, send_photo
 @dynamic_prompt
 def idol_prompt(request: ModelRequest) -> str:
     context: ChatContext = request.runtime.context
-    profile = {key: context.idol[key] for key in ("name", "age", "personality", "speaking_style", "world", "look", "likes", "catchphrase")}
+    profile = {
+        key: context.idol[key]
+        for key in ("name", "age", "personality", "speaking_style", "world", "look", "likes", "catchphrase")
+    }
     catchphrase_rule = ""
     if context.idol_number == 4:
         profile["catchphrase"] = "상황에 어울릴 때만 쓰는 입버릇"

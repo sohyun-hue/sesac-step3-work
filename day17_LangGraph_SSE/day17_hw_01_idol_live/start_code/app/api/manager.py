@@ -16,7 +16,9 @@ def create_schedule(request: ScheduleRequest) -> dict[str, Any]:
     """일정을 등록합니다. 같은 시각에 일정이 있으면 409 입니다."""
     if idol_service.get_idol(request.idol_number) is None:
         raise HTTPException(status_code=404, detail=f"{request.idol_number}번 아이돌을 찾을 수 없습니다.")
-    schedule = idol_service.add_schedule(request.idol_number, request.title, request.kind, request.starts_at.strftime("%Y-%m-%dT%H:%M"))
+    schedule = idol_service.add_schedule(
+        request.idol_number, request.title, request.kind, request.starts_at.strftime("%Y-%m-%dT%H:%M")
+    )
     if schedule is None:
         raise HTTPException(status_code=409, detail="같은 시각에 이미 일정이 있습니다.")
     return schedule

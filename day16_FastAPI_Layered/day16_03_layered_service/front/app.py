@@ -122,7 +122,8 @@ with products_tab:
                 key=f"order_{product['product_number']}",
                 on_click=order,
                 args=(product["product_number"],),
-                disabled=st.session_state.token is None or product["stock"] == 0,  # 로그인하지 않았거나 품절이면 누를 수 없습니다
+                disabled=st.session_state.token is None
+                or product["stock"] == 0,  # 로그인하지 않았거나 품절이면 누를 수 없습니다
             )
 
 # ---------- 예시 4: 내 주문 ----------
@@ -147,7 +148,9 @@ with chat_tab:
         if question:
             st.chat_message("user").write(question)
             with st.spinner("답을 만들고 있습니다"):  # LLM 의 답은 오래 걸릴 수 있어 60초까지 기다립니다
-                response = httpx.post(f"{API_URL}/chat", json={"question": question}, headers=login_headers(), timeout=60)
+                response = httpx.post(
+                    f"{API_URL}/chat", json={"question": question}, headers=login_headers(), timeout=60
+                )
             if response.status_code == 200:
                 answer = response.json()["answer"]
                 st.chat_message("assistant").write(answer)
@@ -158,7 +161,9 @@ with chat_tab:
 
 # ---------- 예시 6: 관리자의 재고 채우기 ----------
 with admin_tab:
-    if me is None or me["role"] != "admin":  # 화면에서 숨겨도 요청은 보낼 수 있으므로, API 가 관리자인지 다시 확인합니다
+    if (
+        me is None or me["role"] != "admin"
+    ):  # 화면에서 숨겨도 요청은 보낼 수 있으므로, API 가 관리자인지 다시 확인합니다
         st.info("관리자 계정으로 로그인하면 재고를 채울 수 있습니다.")
     else:
         product_number = st.number_input("상품 번호", min_value=1, max_value=60, value=5)

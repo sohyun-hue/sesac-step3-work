@@ -8,7 +8,10 @@ from app.db.idol_store import connect, read_rows
 def add_user(login_id: str, password_hash: str, nickname: str, role: str) -> bool:
     """회원을 저장합니다. 같은 아이디가 있으면 False 를 돌려줍니다."""
     with connect() as connection:
-        cursor = connection.execute("INSERT OR IGNORE INTO users (login_id, password_hash, nickname, role) VALUES (?, ?, ?, ?)", (login_id, password_hash, nickname, role))
+        cursor = connection.execute(
+            "INSERT OR IGNORE INTO users (login_id, password_hash, nickname, role) VALUES (?, ?, ?, ?)",
+            (login_id, password_hash, nickname, role),
+        )
         return cursor.rowcount == 1
 
 
@@ -25,5 +28,8 @@ def add_session(token: str, user_number: int) -> None:
 
 def find_by_token(token: str) -> dict[str, Any] | None:
     """발급한 지 1시간이 지나지 않은 토큰의 주인을 찾습니다."""
-    rows = read_rows("SELECT users.* FROM sessions JOIN users ON users.user_number = sessions.user_number WHERE sessions.token = ? AND sessions.created_at > datetime('now', '-1 hour')", (token,))
+    rows = read_rows(
+        "SELECT users.* FROM sessions JOIN users ON users.user_number = sessions.user_number WHERE sessions.token = ? AND sessions.created_at > datetime('now', '-1 hour')",
+        (token,),
+    )
     return next(iter(rows), None)

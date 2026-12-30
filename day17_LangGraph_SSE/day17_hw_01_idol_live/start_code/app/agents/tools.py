@@ -29,8 +29,13 @@ class ChatContext:
 @tool
 def find_schedules(runtime: ToolRuntime[ChatContext]) -> str:
     """지금 대화하는 아이돌의 다가오는 일정을 찾습니다. 방송, 팬미팅, 신곡 일정을 물을 때 씁니다."""
-    schedules = [s for s in idol_store.find_schedules(runtime.context.idol["idol_number"], None) if s["starts_at"] >= korea_now()]
-    return "\n".join(f"{s['starts_at'].replace('T', ' ')} {s['kind']}: {s['title']}" for s in schedules) or "다가오는 일정이 없습니다."
+    schedules = [
+        s for s in idol_store.find_schedules(runtime.context.idol["idol_number"], None) if s["starts_at"] >= korea_now()
+    ]
+    return (
+        "\n".join(f"{s['starts_at'].replace('T', ' ')} {s['kind']}: {s['title']}" for s in schedules)
+        or "다가오는 일정이 없습니다."
+    )
 
 
 @tool
@@ -46,12 +51,20 @@ def send_photo(scene: str, runtime: ToolRuntime[ChatContext]) -> tuple[str, str 
     """팬이 사진이나 그림을 보내 달라고 할 때, 내 모습을 그린 사진을 한 장 만들어 보냅니다. scene 에는 장소, 하는 일, 옷차림, 표정을 한 문장으로 적습니다. 노출이 있거나 폭력적인 장면, 실존 인물이 나오는 장면에는 쓰지 않습니다."""
     idol, fan_number, today = runtime.context.idol, runtime.context.fan_number, korea_now()[:10]
     file_name = f"{secrets.token_urlsafe(12)}.png"  # 다른 팬이 짐작하기 어려운 이름
-    if not idol_store.add_photo(fan_number, idol["idol_number"], file_name, today, runtime.context.photo_limit):  # 그리기 전에 한 장을 먼저 잡아 둡니다
+    if not idol_store.add_photo(
+        fan_number, idol["idol_number"], file_name, today, runtime.context.photo_limit
+    ):  # 그리기 전에 한 장을 먼저 잡아 둡니다
         return "오늘 보낼 수 있는 사진을 모두 보냈습니다. 내일 다시 보낼 수 있다고 답합니다.", None
     profile = PROFILE_DIR / idol["image"]
     try:
-        image_maker.make_image(f"{idol['look']}. {scene[:200]}", PHOTO_DIR / file_name, profile if profile.exists() else None)
-    except (image_maker.ImageError, OSError, ValueError) as error:  # OSError: 실행이나 저장 실패, ValueError: 출력이 JSON 이 아님
+        image_maker.make_image(
+            f"{idol['look']}. {scene[:200]}", PHOTO_DIR / file_name, profile if profile.exists() else None
+        )
+    except (
+        image_maker.ImageError,
+        OSError,
+        ValueError,
+    ) as error:  # OSError: 실행이나 저장 실패, ValueError: 출력이 JSON 이 아님
         logger.warning("사진을 만들지 못했습니다: %r", error)
         idol_store.delete_photo(file_name)
         return f"사진을 만들지 못했습니다: {error} 팬에게 사과하고 나중에 다시 부탁해 달라고 답합니다.", None

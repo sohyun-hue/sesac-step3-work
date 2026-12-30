@@ -19,9 +19,15 @@ def request(method, path, *, token=None, body=None, params=None, chat=False):
     headers = {"Authorization": f"Bearer {token}"} if token else {}
     timeout = httpx.Timeout(600.0 if chat else 10.0, connect=5.0)
     try:
-        response = httpx.request(method, f"{API_URL}{path}", headers=headers, json=body, params=params, timeout=timeout, trust_env=False)
+        response = httpx.request(
+            method, f"{API_URL}{path}", headers=headers, json=body, params=params, timeout=timeout, trust_env=False
+        )
     except httpx.TimeoutException as exc:
-        message = "응답이 늦어지고 있어요. 다시 보내기 전에 대화 기록을 확인해 주세요." if chat else "서버 응답 시간이 초과됐어요. 잠시 뒤 다시 시도해 주세요."
+        message = (
+            "응답이 늦어지고 있어요. 다시 보내기 전에 대화 기록을 확인해 주세요."
+            if chat
+            else "서버 응답 시간이 초과됐어요. 잠시 뒤 다시 시도해 주세요."
+        )
         raise ApiError(message, timed_out=True) from exc
     except httpx.RequestError as exc:
         raise ApiError("API 서버에 연결할 수 없어요. 서버가 켜져 있는지 확인해 주세요.") from exc

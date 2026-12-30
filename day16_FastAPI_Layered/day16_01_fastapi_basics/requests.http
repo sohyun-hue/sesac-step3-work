@@ -8,16 +8,29 @@
 GET {{host}}/categories
 
 ### 경로 매개변수
-GET {{host}}/books/12
+GET {{host}}/books/20
 
 ### 없는 책: 404
 GET {{host}}/books/999
 
 ### 쿼리 스트링
-GET {{host}}/books?keyword=엑셀&max_price=20000
+GET {{host}}/books?keyword=자바&max_price=20000
 
 ### 둘을 함께
 GET {{host}}/books/12/reviews?min_rating=4
+
+### 공지글 조회
+GET {{host}}/notices
+
+### 주문 정보 하나 조회
+GET {{host}}/orders/501
+
+
+### 주문 정보 status를 통한 조회
+GET {{host}}/orders?status=배송 완료
+
+###인사말 출력
+GET {{host}}/
 
 ### ========== 2단계: 02_schemas.py ==========
 ### 주문하기
@@ -37,6 +50,28 @@ Content-Type: application/json
   "book_number": 12,
   "quantity": "한 권"
 }
+
+### 책 댓글 달기
+POST {{host}}/reviews
+Content-Type: application/json
+
+{
+  "book_number": 12,
+  "rating": 5,
+  "comment": "책이 유익하고 재밌습니다. 강력 추천해요!"
+}
+
+
+### 책 댓글 달기 (제약조건 위반)
+POST {{host}}/reviews
+Content-Type: application/json
+
+{
+  "book_number": 12,
+  "rating": 5,
+  "comment": "^ ^"
+}
+
 
 ### ========== 3단계: 03_dependencies.py ==========
 ### 책 한 권: 요청마다 DB 연결을 열고 닫기
@@ -76,7 +111,7 @@ Content-Type: application/json
 
 ### 키로 고객 확인하기: 200
 GET {{host}}/me
-X-API-Key: hong-key
+X-API-Key: k1QL5FLbDpgtOzvV0wzXO8lzb7Tm5Opc
 
 ### 키가 틀린 요청: 401
 GET {{host}}/me
@@ -92,7 +127,7 @@ Content-Type: application/json
 }
 
 ### 받은 키로 고객 확인하기: 200
-@my_key = paste-your-key
+@my_key = t7NUKnq5NKKTTZB1w4wWEO-wg4novL1N
 
 GET {{host}}/me
 X-API-Key: {{my_key}}
@@ -132,14 +167,13 @@ X-API-Key: hong-key
 ### 3. 1분을 기다린 뒤 이어서 네 번 보내기: 세 번째까지 200, 네 번째 429
 POST {{host}}/chat
 Content-Type: application/json
-X-API-Key: hong-key
+X-API-Key: {{my_key}}
 
 {
   "question": "엑셀을 배우고 싶어요"
 }
 
-### 4. 999번 책 조회: 404
-GET {{host}}/books/999
+### 특정 유저가 보낸 대화 목록 조회
+GET {{host}}/chats
+X-API-Key: {{my_key}}
 
-### 5. 12번 책 조회: 200
-GET {{host}}/books/12
